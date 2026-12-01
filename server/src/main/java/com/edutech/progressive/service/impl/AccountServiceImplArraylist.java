@@ -2,7 +2,7 @@ package com.edutech.progressive.service.impl;
 import com.edutech.progressive.entity.*;
 import java.util.List;
 import java.util.ArrayList;
-import java.util.Collections;;
+import java.util.Collections;
 public class AccountServiceImplArraylist {
     private static List<Accounts> accountList = new ArrayList<>();
     public List<Accounts> getAllAccounts(){

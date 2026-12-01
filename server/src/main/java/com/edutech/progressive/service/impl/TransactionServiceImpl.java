@@ -1,24 +1,41 @@
 package com.edutech.progressive.service.impl;
-import com.edutech.progressive.entity.*;
-import java.util.List;
-public class TransactionServiceImpl {
-    public List<Transactions> getAllTransactions(){
-        return null;
-    }
-    public Transactions geTransactionsById(int transactionId){
-        return null;
-    }
-    public int addTransaction(Transactions transaction){
-        return -1;
-    }
-    public void updateTransaction(int transactionId){
 
+import com.edutech.progressive.dao.TransactionDAO;
+import com.edutech.progressive.entity.Transactions;
+
+import java.sql.SQLException;
+import java.util.List;
+
+public class TransactionServiceImpl {
+
+    private TransactionDAO transactionDAO;
+
+    public TransactionServiceImpl(TransactionDAO transactionDAO) {
+        this.transactionDAO = transactionDAO;
     }
-    public void deleteTransaction(int transactionId){
-        
+
+    public List<Transactions> getAllTransactions() throws SQLException {
+        return transactionDAO.getAllTransactions();
     }
-    public List<Transactions> geTransactionsByCustomerId(int customerId){
+
+    public Transactions getTransactionById(int transactionId) throws SQLException {
+        return transactionDAO.getTransactionById(transactionId);
+    }
+
+    public int addTransaction(Transactions transaction) throws SQLException {
+        return transactionDAO.addTransaction(transaction);
+    }
+
+    public void updateTransaction(Transactions transaction) throws SQLException {
+        transactionDAO.updateTransaction(transaction);
+    }
+
+    public void deleteTransaction(int transactionId) throws SQLException {
+        transactionDAO.deleteTransaction(transactionId);
+    }
+
+    public List<Transactions> getTransactionsByCustomerId(int customerId)
+            throws SQLException {
         return null;
     }
-    
 }

@@ -18,7 +18,7 @@ public class AccountServiceImpl  {
     public int addAccount(Accounts accounts)throws SQLException{
         return accountDAO.addAccount(accounts);
     }
-    public List<Accounts> getAllAccountsSortedByBalance(){
+    public List<Accounts> getAllAccountsSortedByBalance() throws SQLException{
         List<Accounts> accountsList =   accountDAO.getAllAccounts();
         Collections.sort(accountsList);
         return accountsList;
@@ -27,7 +27,7 @@ public class AccountServiceImpl  {
     public List<Accounts> getAccountByUser(int userId)throws SQLException{
         return accountsList;
     }
-    public Accounts getAccountById(int accountId){
+    public Accounts getAccountById(int accountId) throws SQLException{
         return accountDAO.getAccountById(accountId);
     }
     public void updateAccount(Accounts accounts)throws SQLException{
