@@ -1,4 +1,8 @@
 package com.edutech.progressive.repository;
-public interface CustomerRepository  {
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.edutech.progressive.entity.*;;
+public interface CustomerRepository
+        extends JpaRepository<Customers, Integer> {
 }

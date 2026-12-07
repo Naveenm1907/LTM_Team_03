@@ -4,13 +4,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.edutech.progressive.entity.Accounts;
-
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
 
-
+@RestController
 public class AccountController {
-
 
     public ResponseEntity<List<Accounts>> getAllAccounts() {
         return null;
@@ -28,7 +28,8 @@ public class AccountController {
         return null;
     }
 
-    public ResponseEntity<Void> updateAccount(int accountId, Accounts accounts) {
+    public ResponseEntity<Void> updateAccount(
+            int accountId, Accounts accounts) {
         return null;
     }
 
