@@ -11,8 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.edutech.progressive.entity.Customers;
 import com.edutech.progressive.repository.CustomerRepository;
 import com.edutech.progressive.service.CustomerService;
-
-@Service
+@Service 
 public class CustomerServiceImplJpa implements CustomerService{
 
     private final CustomerRepository customerRepository;

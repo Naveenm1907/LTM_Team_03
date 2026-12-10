@@ -58,6 +58,7 @@ public class CustomerController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public int addCustomer(@RequestBody @NonNull Customers customers)
             throws Exception {
 

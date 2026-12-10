@@ -6,5 +6,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.edutech.progressive.entity.Accounts;
 public interface AccountRepository extends JpaRepository<Accounts, Integer> {
-    List<Accounts> findByUserId(int userId);
 }

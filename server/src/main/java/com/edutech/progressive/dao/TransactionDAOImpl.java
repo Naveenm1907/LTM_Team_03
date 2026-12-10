@@ -30,8 +30,7 @@ public class TransactionDAOImpl implements TransactionDAO {
                 transaction.setTransactionId(
                         rs.getInt("transaction_id"));
 
-                transaction.setCustomerId(
-                        rs.getInt("customer_id"));
+                transaction.setAccountId(rs.getInt("account_id"));
 
                 // Add the remaining fields based on your
                 // Transactions entity and database columns.
@@ -65,8 +64,7 @@ public class TransactionDAOImpl implements TransactionDAO {
                     transaction.setTransactionId(
                             rs.getInt("transaction_id"));
 
-                    transaction.setCustomerId(
-                            rs.getInt("customer_id"));
+                    transaction.setAccountId(rs.getInt("account_id"));
 
                     // Set remaining fields here.
 
@@ -83,14 +81,13 @@ public class TransactionDAOImpl implements TransactionDAO {
     @Override
     public int addTransaction(Transactions transaction)
             throws SQLException {
-
-        String sql =
-            "INSERT INTO transactions(customer_id) VALUES(?)";
-
+                String sql = "INSERT INTO transactions(account_id, amount, transaction_date, transaction_type) VALUES(?,?,?,?)";
         try (PreparedStatement ps = connection.prepareStatement(
                 sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setInt(1, transaction.getCustomerId());
+                    ps.setInt(1, transaction.getAccountId());
+ps.setDouble(2, transaction.getAmount());
+ps.setTimestamp(3, new Timestamp(transaction.getTransactionDate().getTime()));
+ps.setString(4, transaction.getTransactionType());
 
             ps.executeUpdate();
 
@@ -110,16 +107,14 @@ public class TransactionDAOImpl implements TransactionDAO {
     @Override
     public void updateTransaction(Transactions transaction)
             throws SQLException {
-
-        String sql =
-            "UPDATE transactions SET customer_id = ? " +
-            "WHERE transaction_id = ?";
+                String sql = "UPDATE transactions SET account_id=?, amount=?, transaction_date=?, transaction_type=? WHERE transaction_id=?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setInt(1, transaction.getCustomerId());
-            ps.setInt(2, transaction.getTransactionId());
-
+            ps.setInt(1, transaction.getAccountId());
+ps.setDouble(2, transaction.getAmount());
+ps.setTimestamp(3, new Timestamp(transaction.getTransactionDate().getTime()));
+ps.setString(4, transaction.getTransactionType());
+ps.setInt(5, transaction.getTransactionId());
             ps.executeUpdate();
         }
     }
