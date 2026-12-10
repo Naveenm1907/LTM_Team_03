@@ -13,6 +13,7 @@ import com.edutech.progressive.service.impl.CustomerServiceImplJpa;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 
@@ -37,8 +38,7 @@ public class CustomerController {
     }
 
     @GetMapping("/{customerId}")
-    public Customers getCustomerById(
-            @PathVariable int customerId) throws Exception {
+    public Customers getCustomerById( @PathVariable int customerId) throws Exception {
 
         return customerService.getCustomerById(customerId);
     }
