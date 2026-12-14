@@ -1,67 +1,72 @@
 package com.edutech.progressive.service.impl;
-
-
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
+ 
 import com.edutech.progressive.entity.Accounts;
 import com.edutech.progressive.repository.AccountRepository;
-
+import com.edutech.progressive.service.AccountService;
+ 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+ 
+import java.sql.SQLException;
+import java.util.List;
+import java.util.ArrayList;
+ 
 @Service
-public class AccountServiceImplJpa {
-
+public class AccountServiceImplJpa implements AccountService {
+ 
+    private final AccountRepository accountRepository;
+ 
     @Autowired
-    private AccountRepository accountRepository;
-
-    public List<Accounts> getAllAccounts()throws SQLException {
-
+    public AccountServiceImplJpa(AccountRepository accountRepository) {
+        this.accountRepository = accountRepository;
+    }
+ 
+    @Override
+    public List<Accounts> getAllAccounts() throws SQLException {
         return accountRepository.findAll();
     }
-
-    public List<Accounts> getAccountsByUser(int userId)throws SQLException {
-            List<Accounts> all = accountRepository.findAll();
-    List<Accounts> result = new ArrayList<>();
-
-    for (Accounts a : all) {
-        if (a.getCustomerId() == userId) {  
-            result.add(a);
+ 
+    @Override
+    public List<Accounts> getAccountsByUser(int userId) throws SQLException {
+        List<Accounts> accounts = new ArrayList<>();
+ 
+        for (Accounts account : accountRepository.findAll()) {
+            if (account.getCustomerId() == userId) {
+                accounts.add(account);
+            }
         }
+ 
+        return accounts;
     }
-    return result;
-}
-
-    public Accounts getAccountById(int accountId)throws SQLException {
-
-        return accountRepository.findById(accountId)
-                .orElse(null);
+ 
+    @Override
+    public Accounts getAccountById(int accountId) throws SQLException {
+        return accountRepository.findById(accountId).orElse(null);
     }
-
-    public int addAccount(Accounts accounts)throws SQLException {
-
-        Accounts saved = accountRepository.save(accounts);
-
-        return saved.getAccountId();
+ 
+    @Override
+    public int addAccount(Accounts accounts) throws SQLException {
+        Accounts savedAccount = accountRepository.save(accounts);
+        return savedAccount.getAccountId();
     }
-
-    public void updateAccount(Accounts accounts)
-            throws SQLException {
-
+ 
+    @Override
+    public void updateAccount(Accounts accounts) throws SQLException {
         accountRepository.save(accounts);
     }
-
-    public void deleteAccount(int accountId)
-            throws SQLException {
-
+ 
+    @Override
+    public void deleteAccount(int accountId) throws SQLException {
         accountRepository.deleteById(accountId);
     }
-
-    public List<Accounts> getAllAccountsSortedByBalance()throws SQLException {
-        return accountRepository.findAll(Sort.by(Sort.Direction.ASC, "balance")
-        );
+ 
+    @Override
+    public List<Accounts> getAllAccountsSortedByBalance() throws SQLException {
+        List<Accounts> accounts = accountRepository.findAll();
+ 
+        accounts.sort((a, b) ->
+                Double.compare(a.getBalance(), b.getBalance()));
+ 
+        return accounts;
     }
 }

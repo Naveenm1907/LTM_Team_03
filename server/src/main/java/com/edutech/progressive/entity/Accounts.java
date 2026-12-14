@@ -1,9 +1,12 @@
 package com.edutech.progressive.entity;
 
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 
 @Entity 
 public class Accounts implements Comparable<Accounts>{
@@ -12,6 +15,9 @@ public class Accounts implements Comparable<Accounts>{
     int accountId;
     int customerId;
     double balance;
+    @ManyToOne(fetch =  FetchType.LAZY)
+    @JoinColumn(name="customerId",insertable = false,updatable = false)
+    private Customers customers;
     public Accounts(){}
     public Accounts(int accountId,int customerId,double balance){
         this.customerId=customerId;
