@@ -4,60 +4,107 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.edutech.progressive.entity.Accounts;
 import com.edutech.progressive.entity.Transactions;
 import com.edutech.progressive.repository.AccountRepository;
 import com.edutech.progressive.repository.TransactionRepository;
+import com.edutech.progressive.service.TransactionService;
 
 @Service
-public class TransactionServiceImplJpa {
+public class TransactionServiceImplJpa implements TransactionService {
 
-    @Autowired
-    private TransactionRepository transactionRepository;
+    private final TransactionRepository transactionRepository;
+    private final AccountRepository accountRepository;
 
-    @Autowired
-    private AccountRepository accountRepository;
+    public TransactionServiceImplJpa(
+            TransactionRepository transactionRepository,
+            AccountRepository accountRepository) {
 
-    public List<Transactions> getAllTransactions() throws SQLException {
+        this.transactionRepository = transactionRepository;
+        this.accountRepository = accountRepository;
+    }
+
+    @Override
+    public List<Transactions> getAllTransactions()
+            throws SQLException {
+
         return transactionRepository.findAll();
     }
 
-    public Transactions getTransactionById(int transactionId) throws SQLException {
-        return transactionRepository.findById(transactionId).orElse(null);
+    @Override
+    public Transactions getTransactionById(int transactionId)throws SQLException {
+        return transactionRepository.findByTransactionId(transactionId);
     }
 
-    public int addTransaction(Transactions transaction) throws SQLException {
+    @Override
+    @Transactional
+    public int addTransaction(Transactions transaction)
+            throws SQLException {
+
+        Accounts account = accountRepository
+                .findById(transaction.getAccountId())
+                .orElse(null);
+
+        if (account == null) {
+            return -1;
+        }
+
+        double balance = account.getBalance();
+        double amount = transaction.getAmount();
+
+        if ("CREDIT".equalsIgnoreCase(transaction.getTransactionType())) {
+
+            account.setBalance(balance + amount);
+
+        } else if ("DEBIT".equalsIgnoreCase(transaction.getTransactionType())) {
+
+            account.setBalance(balance - amount);
+
+        } else {
+            throw new IllegalArgumentException("Invalid transaction type");
+        }
+
+        accountRepository.save(account);
+
         Transactions saved = transactionRepository.save(transaction);
+
         return saved.getTransactionId();
     }
 
-    public void updateTransaction(Transactions transaction) throws SQLException {
+    @Override
+    public void updateTransaction(Transactions transaction)
+            throws SQLException {
+
         transactionRepository.save(transaction);
     }
 
-    public void deleteTransaction(int transactionId) throws SQLException {
+    @Override
+    public void deleteTransaction(int transactionId)
+            throws SQLException {
+
         transactionRepository.deleteById(transactionId);
     }
 
-    public List<Transactions> getTransactionsByCustomerId(int customerId) throws SQLException {
-        // Step 1: collect the account IDs that belong to this customer
-        List<Integer> accountIds = new ArrayList<>();
-        for (Accounts a : accountRepository.findAll()) {
-            if (a.getCustomerId() == customerId) {
-                accountIds.add(a.getAccountId());
-            }
+    @Override
+    public List<Transactions> getTransactionsByCustomerId(int customerId)throws SQLException {
+
+        List<Transactions> result = new ArrayList<>();
+
+        List<Accounts> accounts =
+                accountRepository.getAccountsByCustomerCustomerId(customerId);
+
+        for (Accounts account : accounts) {
+
+            List<Transactions> transactions =
+                    transactionRepository.findByAccountsAccountId(
+                            account.getAccountId());
+
+            result.addAll(transactions);
         }
 
-        // Step 2: keep only the transactions made on those accounts
-        List<Transactions> result = new ArrayList<>();
-        for (Transactions t : transactionRepository.findAll()) {
-            if (accountIds.contains(t.getAccountId())) {
-                result.add(t);
-            }
-        }
         return result;
     }
 }

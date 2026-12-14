@@ -2,13 +2,24 @@ package com.edutech.progressive.service.impl;
 import com.edutech.progressive.dao.*;
 import com.edutech.progressive.entity.*;
 import java.util.List;
+
+import javax.transaction.Transactional;
+
 import java.util.ArrayList;
 import java.sql.*;
+import com.edutech.progressive.repository.AccountRepository;
+import com.edutech.progressive.repository.CustomerRepository;
+import com.edutech.progressive.repository.TransactionRepository;
 public class CustomerServiceImpl {
     private CustomerDAO customerDAO;
+    private final AccountRepository accountRepository;
+    private final TransactionRepository transactionRepository;
+    private final CustomerRepository customerRepository;
     private static List<Customers> customersList = new ArrayList<>();
-    public CustomerServiceImpl(CustomerDAO customerDAO){
-        this.customerDAO=customerDAO;
+    public CustomerServiceImpl(CustomerRepository customerRepository,AccountRepository accountRepository,TransactionRepository transactionRepository){
+        this.customerRepository=customerRepository;
+        this.accountRepository=accountRepository;
+        this.transactionRepository=transactionRepository;
     }
     public List<Customers> getAllCustomers() throws SQLException{
         customersList = customerDAO.getAllCustomers();
@@ -26,10 +37,15 @@ public class CustomerServiceImpl {
         customerDAO.updateCustomer(customers);
 
     }
-    public void deleteCustomer(Customers customers)throws SQLException {
-        customerDAO.deleteCustomer(customers.getCustomerId());
+    @Transactional
+public void deleteCustomer(int customerId) throws SQLException {
 
-    }
+    transactionRepository.deleteByCustomerId(customerId);
+
+    accountRepository.deleteAccountsByCustomerId(customerId);
+
+    customerRepository.deleteByCustomerId(customerId);
+}
     public Customers getCustomerById(int customerId) throws SQLException {
         return customerDAO.getCustomerById(customerId);
     }

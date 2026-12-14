@@ -1,37 +1,61 @@
 package com.edutech.progressive.controller;
 
-import org.springframework.http.ResponseEntity;
+import java.sql.SQLException;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import com.edutech.progressive.entity.Transactions;
-import java.util.List;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
+import com.edutech.progressive.service.impl.TransactionServiceImplJpa;
+import com.edutech.progressive.service.impl.AccountServiceImplJpa;
 
 @RestController
+@RequestMapping("/transactions")
 public class TransactionController {
 
-    public ResponseEntity<List<Transactions>> getAllTransactions() {
-        return null;
+    private final TransactionServiceImplJpa transactionServiceImplJpa;
+    private final AccountServiceImplJpa accountServiceImplJpa;
+
+    public TransactionController(
+            TransactionServiceImplJpa transactionServiceImplJpa,
+            AccountServiceImplJpa accountServiceImplJpa) {
+
+        this.transactionServiceImplJpa = transactionServiceImplJpa;
+        this.accountServiceImplJpa = accountServiceImplJpa;
     }
 
-    public ResponseEntity<Transactions> getTransactionById(
-            int transactionId) {
-        return null;
+    @GetMapping
+    public List<Transactions> getAllTransactions()
+            throws SQLException {
+
+        return transactionServiceImplJpa.getAllTransactions();
     }
 
-    public ResponseEntity<Integer> addTransaction(
-            Transactions transaction) {
-        return null;
+    @GetMapping("/{transactionId}")
+    public Transactions getTransactionById(@PathVariable int transactionId) throws SQLException {
+        return transactionServiceImplJpa.getTransactionById(transactionId);
     }
 
-    public ResponseEntity<Void> updateTransaction(
-            int transactionId, Transactions transaction) {
-        return null;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public int addTransaction( @RequestBody Transactions transaction) throws SQLException {
+        return transactionServiceImplJpa.addTransaction(transaction);
     }
 
-    public ResponseEntity<Void> deleteTransaction(int transactionId) {
-        return null;
+    @PutMapping("/{transactionId}")
+    public void updateTransaction(@PathVariable int transactionId,@RequestBody Transactions transaction) throws SQLException {
+        transaction.setTransactionId(transactionId);
+        transactionServiceImplJpa.updateTransaction(transaction);
+    }
+
+    @DeleteMapping("/{transactionId}")
+    public void deleteTransaction(@PathVariable int transactionId) throws SQLException {
+        transactionServiceImplJpa.deleteTransaction(transactionId);
+    }
+
+    @GetMapping("/user/{customerId}")
+    public List<Transactions> getAllTransactionsByCustomerId( @PathVariable int customerId) throws SQLException {
+        return transactionServiceImplJpa.getTransactionsByCustomerId(customerId);
     }
 }

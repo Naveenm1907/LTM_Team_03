@@ -6,11 +6,18 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import com.edutech.progressive.repository.AccountRepository;
+import com.edutech.progressive.repository.TransactionRepository;
+import org.springframework.transaction.annotation.Transactional;
 public class AccountServiceImpl  {
     private AccountDAO accountDAO;
     private static List<Accounts> accountsList = new ArrayList<>();
-    public AccountServiceImpl(AccountDAO accountDAO){
-        this.accountDAO=accountDAO;
+    private final TransactionRepository transactionRepository;
+    private  final AccountRepository accountRepository;
+    public AccountServiceImpl(AccountRepository accountRepository,TransactionRepository transactionRepository){
+        this.accountRepository=accountRepository;
+        this.transactionRepository=transactionRepository;
     }
     public List<Accounts> getAllAccounts() throws SQLException{
         return accountDAO.getAllAccounts();
@@ -35,7 +42,8 @@ public class AccountServiceImpl  {
 
     }
     public void deleteAccount(int accountId)throws SQLException{
-        accountDAO.deleteAccount(accountId);
+            transactionRepository.deleteByAccountId(accountId);
+            accountRepository.deleteById(accountId);
     }
 
 }
