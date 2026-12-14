@@ -17,7 +17,7 @@ public class Accounts implements Comparable<Accounts>{
     double balance;
     @ManyToOne(fetch =  FetchType.LAZY)
     @JoinColumn(name="customerId",insertable = false,updatable = false)
-    private Customers customers;
+    private Customers customer;
     public Accounts(){}
     public Accounts(int accountId,int customerId,double balance){
         this.customerId=customerId;

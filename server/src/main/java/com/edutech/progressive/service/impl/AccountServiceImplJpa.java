@@ -5,6 +5,7 @@ import com.edutech.progressive.repository.AccountRepository;
 import com.edutech.progressive.service.AccountService;
  
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
  
 import java.sql.SQLException;
@@ -26,18 +27,13 @@ public class AccountServiceImplJpa implements AccountService {
         return accountRepository.findAll();
     }
  
-    @Override
-    public List<Accounts> getAccountsByUser(int userId) throws SQLException {
-        List<Accounts> accounts = new ArrayList<>();
- 
-        for (Accounts account : accountRepository.findAll()) {
-            if (account.getCustomerId() == userId) {
-                accounts.add(account);
-            }
-        }
- 
-        return accounts;
-    }
+@Override
+public List<Accounts> getAccountsByUser(int customerId)
+        throws SQLException {
+
+    return accountRepository
+            .getAccountsByCustomerCustomerId(customerId);
+}
  
     @Override
     public Accounts getAccountById(int accountId) throws SQLException {
@@ -59,14 +55,13 @@ public class AccountServiceImplJpa implements AccountService {
     public void deleteAccount(int accountId) throws SQLException {
         accountRepository.deleteById(accountId);
     }
- 
+
     @Override
-    public List<Accounts> getAllAccountsSortedByBalance() throws SQLException {
-        List<Accounts> accounts = accountRepository.findAll();
- 
-        accounts.sort((a, b) ->
-                Double.compare(a.getBalance(), b.getBalance()));
- 
-        return accounts;
-    }
+public List<Accounts> getAllAccountsSortedByBalance()
+        throws SQLException {
+
+    return accountRepository.findAll(
+            Sort.by(Sort.Direction.ASC, "balance")
+    );
+}
 }
