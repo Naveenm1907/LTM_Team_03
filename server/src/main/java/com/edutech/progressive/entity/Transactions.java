@@ -8,6 +8,9 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 @Entity 
 public class Transactions{
     @Id 
@@ -19,6 +22,7 @@ public class Transactions{
     Date transactionDate;
     @ManyToOne
     @JoinColumn(name = "accountId", insertable = false, updatable = false)
+    @NotFound(action = NotFoundAction.IGNORE)
     private Accounts account;
     public Transactions(){}
     public Transactions(int transactionId,int accountId,double amount,Date transactionDate,String transactionType){

@@ -33,47 +33,64 @@ public class TransactionServiceImplJpa implements TransactionService {
 
         return transactionRepository.findAll();
     }
-
     @Override
-    public Transactions getTransactionById(int transactionId)throws SQLException {
-        return transactionRepository.findByTransactionId(transactionId);
+public Transactions getTransactionById(int transactionId)
+        throws SQLException {
+
+    System.out.println("REQUESTED ID: " + transactionId);
+
+    List<Transactions> all = transactionRepository.findAll();
+
+    System.out.println("TOTAL TRANSACTIONS: " + all.size());
+
+    for (Transactions t : all) {
+        System.out.println(
+            "DB ID: " + t.getTransactionId()
+            + " AMOUNT: " + t.getAmount()
+        );
     }
 
-    @Override
-    @Transactional
-    public int addTransaction(Transactions transaction)
-            throws SQLException {
+    Transactions result =
+            transactionRepository.findByTransactionId(transactionId);
 
-        Accounts account = accountRepository
-                .findById(transaction.getAccountId())
-                .orElse(null);
+    System.out.println("QUERY RESULT: " + result);
 
-        if (account == null) {
-            return -1;
-        }
+    return result;
+}
+@Override
+@Transactional
+public int addTransaction(Transactions transaction)
+        throws SQLException {
+
+    Accounts account = accountRepository.findById(transaction.getAccountId()).orElse(null);
+
+    if (account != null) {
 
         double balance = account.getBalance();
         double amount = transaction.getAmount();
 
-        if ("CREDIT".equalsIgnoreCase(transaction.getTransactionType())) {
+        if ("CREDIT".equalsIgnoreCase(
+                transaction.getTransactionType())) {
 
             account.setBalance(balance + amount);
 
-        } else if ("DEBIT".equalsIgnoreCase(transaction.getTransactionType())) {
+        } else if ("DEBIT".equalsIgnoreCase(
+                transaction.getTransactionType())) {
 
             account.setBalance(balance - amount);
 
         } else {
-            throw new IllegalArgumentException("Invalid transaction type");
+            throw new IllegalArgumentException(
+                    "Invalid transaction type");
         }
 
         accountRepository.save(account);
-
-        Transactions saved = transactionRepository.save(transaction);
-
-        return saved.getTransactionId();
     }
 
+    Transactions saved = transactionRepository.save(transaction);
+
+    return saved.getTransactionId();
+}
     @Override
     public void updateTransaction(Transactions transaction)
             throws SQLException {
@@ -98,9 +115,7 @@ public class TransactionServiceImplJpa implements TransactionService {
 
         for (Accounts account : accounts) {
 
-            List<Transactions> transactions =
-                    transactionRepository.findByAccountsAccountId(
-                            account.getAccountId());
+            List<Transactions> transactions =transactionRepository.findByAccountsAccountId(account.getAccountId());
 
             result.addAll(transactions);
         }
