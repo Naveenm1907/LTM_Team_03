@@ -1,6 +1,8 @@
 package com.edutech.progressive.service.impl;
 import com.edutech.progressive.dao.*;
 import com.edutech.progressive.entity.*;
+import com.edutech.progressive.exception.CustomerAlreadyExistsException;
+
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -26,6 +28,11 @@ public class CustomerServiceImpl {
         return customersList;
     }
     public int addCustomer(Customers customers)throws SQLException{
+        Customers existing =
+        customerRepository.findByEmail(customers.getEmail());
+        if (existing != null) {
+        throw new CustomerAlreadyExistsException("Customer already exists");
+    }
         return customerDAO.addCustomer(customers);
     }
     public List<Customers> getAllCustomersSortedByName() throws SQLException {
@@ -34,6 +41,16 @@ public class CustomerServiceImpl {
         return customersList;
     }
     public void updateCustomer(Customers customers)throws SQLException {
+        Customers existing =
+        customerRepository.findByEmail(customers.getEmail());
+
+if (existing != null &&
+    existing.getCustomerId() != customers.getCustomerId()) {
+
+    throw new CustomerAlreadyExistsException(
+        "Email already registered"
+    );
+}
         customerDAO.updateCustomer(customers);
 
     }

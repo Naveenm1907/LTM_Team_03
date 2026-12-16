@@ -1,5 +1,7 @@
 package com.edutech.progressive.service.impl;
 import com.edutech.progressive.entity.*;
+import com.edutech.progressive.exception.AccountNotFoundException;
+import com.edutech.progressive.exception.OutOfBalanceException;
 import com.edutech.progressive.dao.*;
 import java.sql.*;
 
@@ -9,8 +11,10 @@ import java.util.List;
 
 import com.edutech.progressive.repository.AccountRepository;
 import com.edutech.progressive.repository.TransactionRepository;
+import com.edutech.progressive.service.AccountService;
+
 import org.springframework.transaction.annotation.Transactional;
-public class AccountServiceImpl  {
+public class AccountServiceImpl  implements AccountService{
     private AccountDAO accountDAO;
     private static List<Accounts> accountsList = new ArrayList<>();
     private final TransactionRepository transactionRepository;
@@ -34,9 +38,19 @@ public class AccountServiceImpl  {
     public List<Accounts> getAccountByUser(int userId)throws SQLException{
         return accountsList;
     }
-    public Accounts getAccountById(int accountId) throws SQLException{
-        return accountDAO.getAccountById(accountId);
+    @Override
+public Accounts getAccountById(int accountId) throws SQLException {
+
+    Accounts account = accountRepository.findById(accountId)
+            .orElse(null);
+
+    if (account == null) {
+        throw new AccountNotFoundException(
+            "Account not found with ID: " + accountId
+        );
     }
+    return account;
+}
     public void updateAccount(Accounts accounts)throws SQLException{
          accountDAO.updateAccount(accounts);
 

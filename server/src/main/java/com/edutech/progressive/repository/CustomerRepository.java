@@ -8,6 +8,7 @@ import com.edutech.progressive.entity.*;;
 public interface CustomerRepository extends JpaRepository<Customers, Integer> {
         Customers findByCustomerId(int customerId);
         public void deleteByCustomerId(int customerId);
+        Customers findByEmail(String email);
         
         
 }

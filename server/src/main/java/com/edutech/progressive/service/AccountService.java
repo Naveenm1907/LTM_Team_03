@@ -21,9 +21,7 @@ public interface AccountService {
     default List<Accounts> getAccountsByUser(int userId) throws SQLException {
         return List.of();
     }
-    default Accounts getAccountById(int accountId) throws SQLException {
-        return null;
-    }
+    default Accounts getAccountById(int accountId) throws SQLException{return null;};
     default void updateAccount(Accounts accounts) throws SQLException {}
     default void deleteAccount(int accountId) throws SQLException {}
 }

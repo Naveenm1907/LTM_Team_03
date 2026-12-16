@@ -1,6 +1,7 @@
 package com.edutech.progressive.service.impl;
  
 import com.edutech.progressive.entity.Accounts;
+import com.edutech.progressive.exception.AccountNotFoundException;
 import com.edutech.progressive.repository.AccountRepository;
 import com.edutech.progressive.service.AccountService;
  
@@ -28,19 +29,15 @@ public class AccountServiceImplJpa implements AccountService {
     }
  
 @Override
-public List<Accounts> getAccountsByUser(int customerId)
-        throws SQLException {
-
-    return accountRepository
-            .getAccountsByCustomerCustomerId(customerId);
+public List<Accounts> getAccountsByUser(int customerId)throws SQLException {
+    return accountRepository.getAccountsByCustomerCustomerId(customerId);
 }
- 
-    @Override
-    public Accounts getAccountById(int accountId) throws SQLException {
-        return accountRepository.findById(accountId).orElse(null);
-    }
- 
-    @Override
+@Override
+public Accounts getAccountById(int accountId) throws SQLException {
+    System.out.println("accountId"+accountId);
+    return accountRepository.findById(accountId).orElseThrow(()-> new AccountNotFoundException("Not found"));
+}
+   @Override
     public int addAccount(Accounts accounts) throws SQLException {
         Accounts savedAccount = accountRepository.save(accounts);
         return savedAccount.getAccountId();
@@ -53,6 +50,7 @@ public List<Accounts> getAccountsByUser(int customerId)
  
     @Override
     public void deleteAccount(int accountId) throws SQLException {
+        Accounts account = accountRepository.findById(accountId).orElseThrow(()-> new AccountNotFoundException("Not Found"));
         accountRepository.deleteById(accountId);
     }
 

@@ -46,5 +46,12 @@ public class Accounts implements Comparable<Accounts>{
     public void setBalance(double balance){
         this.balance=balance;
     }
+    public Customers getCustomer() {
+    return customer;
+}
+
+public void setCustomer(Customers customer) {
+    this.customer = customer;
+}
 
 }

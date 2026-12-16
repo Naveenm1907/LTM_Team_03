@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.edutech.progressive.entity.Accounts;
 import com.edutech.progressive.entity.Transactions;
+import com.edutech.progressive.exception.AccountNotFoundException;
+import com.edutech.progressive.exception.OutOfBalanceException;
+import com.edutech.progressive.exception.WithdrawalLimitException;
 import com.edutech.progressive.repository.AccountRepository;
 import com.edutech.progressive.repository.TransactionRepository;
 import com.edutech.progressive.service.TransactionService;
@@ -56,36 +59,60 @@ public Transactions getTransactionById(int transactionId)
     System.out.println("QUERY RESULT: " + result);
 
     return result;
-}
-@Override
+}@Override
 @Transactional
 public int addTransaction(Transactions transaction)
         throws SQLException {
 
-    Accounts account = accountRepository.findById(transaction.getAccountId()).orElse(null);
+    double amount = transaction.getAmount();
+    String type = transaction.getTransactionType();
 
-    if (account != null) {
+    // Step 1: Check withdrawal limit
+    if ("DEBIT".equalsIgnoreCase(type) && amount > 30000) {
+        throw new WithdrawalLimitException(
+            "Withdrawal limit exceeded"
+        );
+    }
 
-        double balance = account.getBalance();
-        double amount = transaction.getAmount();
+    // Step 2: Find and validate account
+    Accounts suppliedAccount = transaction.getAccounts();
 
-        if ("CREDIT".equalsIgnoreCase(
-                transaction.getTransactionType())) {
+    int accountId = transaction.getAccountId();
 
-            account.setBalance(balance + amount);
+    if (suppliedAccount != null) {
+        accountId = suppliedAccount.getAccountId();
+    }
 
-        } else if ("DEBIT".equalsIgnoreCase(
-                transaction.getTransactionType())) {
+    final int lookupId = accountId;
 
-            account.setBalance(balance - amount);
+    Accounts account = accountRepository.findById(lookupId)
+        .orElseThrow(() -> new AccountNotFoundException(
+            "Account not found with ID: " + lookupId
+        ));
 
-        } else {
-            throw new IllegalArgumentException(
-                    "Invalid transaction type");
+    // Step 3: Validate and update balance
+    if ("DEBIT".equalsIgnoreCase(type)) {
+
+        if (amount > account.getBalance()) {
+            throw new OutOfBalanceException(
+                "Insufficient account balance"
+            );
         }
 
-        accountRepository.save(account);
+        account.setBalance(account.getBalance() - amount);
+
+    } else if ("CREDIT".equalsIgnoreCase(type)) {
+
+        account.setBalance(account.getBalance() + amount);
+
+    } else {
+        throw new IllegalArgumentException(
+            "Invalid transaction type"
+        );
     }
+
+    // Step 4: Save
+    accountRepository.save(account);
 
     Transactions saved = transactionRepository.save(transaction);
 
@@ -104,22 +131,29 @@ public int addTransaction(Transactions transaction)
 
         transactionRepository.deleteById(transactionId);
     }
-
     @Override
-    public List<Transactions> getTransactionsByCustomerId(int customerId)throws SQLException {
+public List<Transactions> getTransactionsByCustomerId(int customerId)
+        throws SQLException {
 
-        List<Transactions> result = new ArrayList<>();
+    List<Accounts> accounts =
+        accountRepository.getAccountsByCustomerCustomerId(customerId);
 
-        List<Accounts> accounts =
-                accountRepository.getAccountsByCustomerCustomerId(customerId);
-
-        for (Accounts account : accounts) {
-
-            List<Transactions> transactions =transactionRepository.findByAccountsAccountId(account.getAccountId());
-
-            result.addAll(transactions);
-        }
-
-        return result;
+    if (accounts == null || accounts.isEmpty()) {
+        throw new AccountNotFoundException(
+            "No account found for customer ID: " + customerId
+        );
     }
+
+    List<Transactions> result = new ArrayList<>();
+
+    for (Accounts account : accounts) {
+        result.addAll(
+            transactionRepository.findByAccountsAccountId(
+                account.getAccountId()
+            )
+        );
+    }
+
+    return result;
+}
 }
