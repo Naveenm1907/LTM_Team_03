@@ -1,32 +1,77 @@
 package com.edutech.progressive.controller;
 
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import com.edutech.progressive.entity.CreditCard;
-
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.edutech.progressive.entity.CreditCard;
+import com.edutech.progressive.service.CreditCardService;
+
+@RestController
+@RequestMapping("/credit-cards")
 public class CreditCardController {
 
-    public ResponseEntity<List<CreditCard>> getAllCreditCards() {
-        return null;
+    @Autowired
+    private CreditCardService creditCardService;
+
+    @GetMapping
+    public List<CreditCard> getAllCreditCards() {
+        return creditCardService.getAllCreditCards();
     }
 
-    public ResponseEntity<CreditCard> getCreditCardById(Long id) {
-        return null;
+    @GetMapping("/{id}")
+    public CreditCard getCreditCardById(@PathVariable Long id) {
+
+        CreditCard creditCard = creditCardService.getCreditCardById(id);
+
+        if (creditCard == null) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Credit card not found");
+        }
+
+        return creditCard;
     }
 
-    public ResponseEntity<CreditCard> createCreditCard(CreditCard creditCard) {
-        return null;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreditCard createCreditCard(@RequestBody CreditCard creditCard) {
+
+        validateCreditCard(creditCard);
+
+        creditCard.setId(null);
+
+        return creditCardService.createCreditCard(creditCard);
     }
 
-    public ResponseEntity<Void> updateCreditCard(Long id, CreditCard creditCard) {
-        return null;
+    @PutMapping("/{id}")
+    public void updateCreditCard(
+            @PathVariable Long id,
+             @RequestBody CreditCard creditCard) {
+        creditCard.setId(id);
+
+        creditCardService.updateCreditCard(creditCard);
     }
 
-    public ResponseEntity<Void> deleteCreditCard(Long id) {
-        return null;
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCreditCard(@PathVariable Long id) {
+
+        creditCardService.deleteCreditCard(id);
+    }
+
+    private void validateCreditCard(CreditCard creditCard) {
+
+        if (creditCard == null
+                || creditCard.getCardNumber() == null
+                || creditCard.getCardNumber().trim().isEmpty()
+                || creditCard.getCardHolderName() == null
+                || creditCard.getCardHolderName().trim().isEmpty()) {
+
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Invalid credit card details");
+        }
     }
 }
