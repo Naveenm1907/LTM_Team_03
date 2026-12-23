@@ -54,18 +54,36 @@ if (existing != null &&
         customerDAO.updateCustomer(customers);
 
     }
-    @Transactional
+@Transactional
 public void deleteCustomer(int customerId) throws SQLException {
 
-    transactionRepository.deleteByCustomerId(customerId);
+    Customers customer =
+            customerRepository.findByCustomerId(customerId);
 
-    accountRepository.deleteAccountsByCustomerId(customerId);
-
-    customerRepository.deleteByCustomerId(customerId);
-}
-    public Customers getCustomerById(int customerId) throws SQLException {
-        return customerDAO.getCustomerById(customerId);
+    if (customer == null) {
+        throw new IllegalArgumentException("Customer not found");
     }
 
+    List<Accounts> accounts = accountRepository.findAll();
 
+    for (Accounts account : accounts) {
+
+        if (account.getCustomerId() == customerId) {
+
+            List<Transactions> transactions =
+                    transactionRepository.findAll();
+
+            for (Transactions transaction : transactions) {
+
+                if (transaction.getAccountId() == account.getAccountId()) {
+                    transactionRepository.delete(transaction);
+                }
+            }
+
+            accountRepository.delete(account);
+        }
+    }
+
+    customerRepository.delete(customer);
+}
 }

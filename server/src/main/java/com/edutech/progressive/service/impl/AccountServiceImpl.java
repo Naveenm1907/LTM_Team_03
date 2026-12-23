@@ -26,9 +26,18 @@ public class AccountServiceImpl  implements AccountService{
     public List<Accounts> getAllAccounts() throws SQLException{
         return accountDAO.getAllAccounts();
     }
-    public int addAccount(Accounts accounts)throws SQLException{
-        return accountDAO.addAccount(accounts);
+    public int addAccount(Accounts account) throws SQLException {
+
+    if (account.getCustomer() != null) {
+        account.setCustomerId(
+            account.getCustomer().getCustomerId()
+        );
     }
+
+    Accounts saved = accountRepository.save(account);
+
+    return saved.getAccountId();
+}
     public List<Accounts> getAllAccountsSortedByBalance() throws SQLException{
         List<Accounts> accountsList =   accountDAO.getAllAccounts();
         Collections.sort(accountsList);

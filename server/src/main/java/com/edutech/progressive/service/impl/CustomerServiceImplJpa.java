@@ -10,9 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.edutech.progressive.entity.Accounts;
 import com.edutech.progressive.entity.Customers;
 import com.edutech.progressive.entity.Transactions;
-import com.edutech.progressive.repository.CustomerRepository;
+
 import com.edutech.progressive.repository.AccountRepository;
+import com.edutech.progressive.repository.CustomerRepository;
 import com.edutech.progressive.repository.TransactionRepository;
+
 import com.edutech.progressive.service.CustomerService;
 
 @Service
@@ -53,7 +55,8 @@ public class CustomerServiceImplJpa implements CustomerService {
                  !role.equals("ADMIN"))) {
 
             throw new IllegalArgumentException(
-                    "Role must be USER or ADMIN");
+                "Role must be USER or ADMIN"
+            );
         }
     }
 
@@ -64,16 +67,17 @@ public class CustomerServiceImplJpa implements CustomerService {
         validateRole(customers.getRole());
 
         Customers existing =
-                customerRepository.findByEmail(
-                        customers.getEmail());
+            customerRepository.findByEmail(
+                customers.getEmail()
+            );
 
         if (existing != null) {
             throw new IllegalArgumentException(
-                    "Email already exists");
+                "Email already exists"
+            );
         }
 
-        Customers saved =
-                customerRepository.save(customers);
+        Customers saved = customerRepository.save(customers);
 
         return saved.getCustomerId();
     }
@@ -85,58 +89,66 @@ public class CustomerServiceImplJpa implements CustomerService {
         validateRole(customers.getRole());
 
         Customers existing =
-                customerRepository.findByEmail(
-                        customers.getEmail());
+            customerRepository.findByEmail(
+                customers.getEmail()
+            );
 
         if (existing != null &&
-                existing.getCustomerId() !=
-                customers.getCustomerId()) {
+                existing.getCustomerId() != customers.getCustomerId()) {
 
             throw new IllegalArgumentException(
-                    "Email already exists");
+                "Email already exists"
+            );
         }
 
         customerRepository.save(customers);
     }
+
     @Override
-@Transactional
-public void deleteCustomer(int customerId) throws SQLException {
+    @Transactional
+    public void deleteCustomer(int customerId)
+            throws SQLException {
 
-    Customers customer = customerRepository.findByCustomerId(customerId);
+        Customers customer =
+            customerRepository.findByCustomerId(customerId);
 
-    if (customer == null) {
-        throw new IllegalArgumentException("Customer not found");
-    }
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                "Customer not found"
+            );
+        }
 
-    validateRole(customer.getRole());
+        List<Accounts> accounts = accountRepository.findAll();
 
-    List<Accounts> accounts = accountRepository.findAll();
+        for (Accounts account : accounts) {
 
-    for (Accounts account : accounts) {
+            if (account.getCustomerId() == customerId) {
 
-        if (account.getCustomerId() == customerId) {
-
-            List<Transactions> transactions =
+                List<Transactions> transactions =
                     transactionRepository.findAll();
 
-            for (Transactions transaction : transactions) {
+                for (Transactions transaction : transactions) {
 
-                if (transaction.getAccountId() == account.getAccountId()) {
-                    transactionRepository.delete(transaction);
+                    if (transaction.getAccountId() ==
+                            account.getAccountId()) {
+
+                        transactionRepository.delete(transaction);
+                    }
                 }
-            }
 
-            accountRepository.delete(account);
+                accountRepository.delete(account);
+            }
         }
+
+        customerRepository.delete(customer);
     }
 
-    customerRepository.delete(customer);
-}
     @Override
     public List<Customers> getAllCustomersSortedByName()
             throws SQLException {
 
         return customerRepository.findAll(
-                Sort.by(Sort.Direction.ASC, "name"));
+            Sort.by(Sort.Direction.ASC, "name")
+        );
     }
 }
