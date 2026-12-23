@@ -68,6 +68,9 @@ public class Transactions{
 
 public void setAccounts(Accounts accounts) {
     this.account = accounts;
+    if(accounts!=null){
+        this.accountId=accounts.getAccountId();
+    }
 }
 
 }

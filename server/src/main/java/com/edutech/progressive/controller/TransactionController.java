@@ -30,7 +30,7 @@ public class TransactionController {
     }
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public int addTransaction(@RequestBody Transactions transaction) throws SQLException {
+    public int addTransaction( @RequestBody Transactions transaction) throws SQLException {
         return transactionServiceImplJpa.addTransaction(transaction);
     }
     @PutMapping("/{transactionId}")
@@ -39,6 +39,7 @@ public class TransactionController {
         transactionServiceImplJpa.updateTransaction(transaction);
     }
     @DeleteMapping("/{transactionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTransaction(@PathVariable int transactionId) throws SQLException {
         transactionServiceImplJpa.deleteTransaction(transactionId);
     }

@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,15 +24,18 @@ public class CustomerServiceImplJpa implements CustomerService {
     private final CustomerRepository customerRepository;
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public CustomerServiceImplJpa(
             CustomerRepository customerRepository,
             AccountRepository accountRepository,
-            TransactionRepository transactionRepository) {
+            TransactionRepository transactionRepository,
+            PasswordEncoder passwordEncoder) {
 
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -50,13 +54,11 @@ public class CustomerServiceImplJpa implements CustomerService {
 
     private void validateRole(String role) {
 
-        if (role == null ||
-                (!role.equals("USER") &&
-                 !role.equals("ADMIN"))) {
+        if (!"USER".equals(role) &&
+                !"ADMIN".equals(role)) {
 
             throw new IllegalArgumentException(
-                "Role must be USER or ADMIN"
-            );
+                    "Role must be USER or ADMIN");
         }
     }
 
@@ -66,16 +68,23 @@ public class CustomerServiceImplJpa implements CustomerService {
 
         validateRole(customers.getRole());
 
-        Customers existing =
-            customerRepository.findByEmail(
-                customers.getEmail()
-            );
+        if (customerRepository.findByEmail(
+                customers.getEmail()) != null) {
 
-        if (existing != null) {
             throw new IllegalArgumentException(
-                "Email already exists"
-            );
+                    "Email already exists");
         }
+
+        if (customerRepository.findByUsername(
+                customers.getUsername()) != null) {
+
+            throw new IllegalArgumentException(
+                    "Username already exists");
+        }
+
+        customers.setPassword(
+                passwordEncoder.encode(customers.getPassword())
+        );
 
         Customers saved = customerRepository.save(customers);
 
@@ -88,20 +97,49 @@ public class CustomerServiceImplJpa implements CustomerService {
 
         validateRole(customers.getRole());
 
-        Customers existing =
-            customerRepository.findByEmail(
-                customers.getEmail()
-            );
+        Customers existing = customerRepository.findById(
+                customers.getCustomerId()
+        ).orElseThrow(() ->
+                new IllegalArgumentException("Customer not found")
+        );
 
-        if (existing != null &&
-                existing.getCustomerId() != customers.getCustomerId()) {
+        Customers sameEmail =
+                customerRepository.findByEmail(customers.getEmail());
+
+        if (sameEmail != null &&
+                sameEmail.getCustomerId() != customers.getCustomerId()) {
 
             throw new IllegalArgumentException(
-                "Email already exists"
+                    "Email already exists");
+        }
+
+        Customers sameUsername =
+                customerRepository.findByUsername(customers.getUsername());
+
+        if (sameUsername != null &&
+                sameUsername.getCustomerId() != customers.getCustomerId()) {
+
+            throw new IllegalArgumentException(
+                    "Username already exists");
+        }
+
+        existing.setName(customers.getName());
+        existing.setEmail(customers.getEmail());
+        existing.setUsername(customers.getUsername());
+        existing.setRole(customers.getRole());
+
+        String newPassword = customers.getPassword();
+
+        if (newPassword != null &&
+                !newPassword.isEmpty() &&
+                !newPassword.equals(existing.getPassword())) {
+
+            existing.setPassword(
+                    passwordEncoder.encode(newPassword)
             );
         }
 
-        customerRepository.save(customers);
+        customerRepository.save(existing);
     }
 
     @Override
@@ -110,12 +148,11 @@ public class CustomerServiceImplJpa implements CustomerService {
             throws SQLException {
 
         Customers customer =
-            customerRepository.findByCustomerId(customerId);
+                customerRepository.findByCustomerId(customerId);
 
         if (customer == null) {
             throw new IllegalArgumentException(
-                "Customer not found"
-            );
+                    "Customer not found");
         }
 
         List<Accounts> accounts = accountRepository.findAll();
@@ -125,7 +162,7 @@ public class CustomerServiceImplJpa implements CustomerService {
             if (account.getCustomerId() == customerId) {
 
                 List<Transactions> transactions =
-                    transactionRepository.findAll();
+                        transactionRepository.findAll();
 
                 for (Transactions transaction : transactions) {
 
@@ -148,7 +185,7 @@ public class CustomerServiceImplJpa implements CustomerService {
             throws SQLException {
 
         return customerRepository.findAll(
-            Sort.by(Sort.Direction.ASC, "name")
+                Sort.by(Sort.Direction.ASC, "name")
         );
     }
 }
