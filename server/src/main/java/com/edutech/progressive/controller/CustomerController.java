@@ -81,7 +81,7 @@ public class CustomerController {
     }
 
     @DeleteMapping("/{customerId}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCustomer(
             @PathVariable int customerId) throws Exception {
 
