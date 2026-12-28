@@ -3,7 +3,11 @@ import { CommonModule } from "@angular/common";
 
 import { BankRoutingModule } from "./bank-routing.module";
 import { ReactiveFormsModule } from "@angular/forms";
+
 import { HttpClientModule } from "@angular/common/http";
+import { AccountsampleComponent } from './components/accountsample/accountsample.component';
+
+import { CustomersampleComponent } from './components/customersample/customersample.component';
 
 @NgModule({
   declarations: [],
@@ -12,6 +16,8 @@ import { HttpClientModule } from "@angular/common/http";
     BankRoutingModule,
     ReactiveFormsModule,
     HttpClientModule,
+    AccountsampleComponent,
+    CustomersampleComponent
   ],
   exports: [
     

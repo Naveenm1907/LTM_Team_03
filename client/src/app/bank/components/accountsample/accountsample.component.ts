@@ -1,12 +1,19 @@
 import { Component } from '@angular/core';
+import { AccountTS } from '../../types/tstypes/Accountts';
 
 @Component({
   selector: 'app-accountsample',
-  standalone: true,
-  imports: [],
-  templateUrl: './accountsample.component.html',
-  styleUrls: ['./accountsample.component.css']
+  templateUrl: './accountsample.component.html'
 })
 export class AccountsampleComponent {
 
+  account: AccountTS;
+
+  constructor() {
+    this.account = new AccountTS(
+      '101',
+      5000,
+      '1'
+    );
+  }
 }
