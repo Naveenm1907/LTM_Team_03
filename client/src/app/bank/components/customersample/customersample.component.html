@@ -14,4 +14,31 @@
 
   <p>Role: {{ customer.role }}</p>
 
+  <div class="mt-3">
+
+    <button
+      type="button"
+      class="btn btn-primary me-2"
+      (click)="showEmail()">
+      Show Email
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-warning me-2"
+      (click)="changeRole()">
+      Change Role
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-danger"
+      (click)="clearCustomer()">
+      Clear Customer
+    </button>
+
+  </div>
+
+  <p class="mt-3">{{ message }}</p>
+
 </div>
