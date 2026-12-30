@@ -1,0 +1,31 @@
+<div class="container mt-4">
+
+  <h2>Customer List</h2>
+
+  <div class="card mb-3" *ngFor="let customer of customers">
+
+    <div class="card-body">
+
+      <p>Customer ID: {{ customer.customerId }}</p>
+
+      <p>Name: {{ customer.name | uppercase }}</p>
+
+      <p>Email: {{ customer.email | lowercase }}</p>
+
+      <p>Username: {{ customer.username | titlecase | slice:0:5 }}{{ customer.username.slice(5) }}</p>
+
+      <p>Role: {{ customer.role | uppercase }}</p>
+
+      <h5>Customer Object:</h5>
+
+      <!-- Angular JSON pipe -->
+      <pre>{{ customer | json }}</pre>
+
+      <!-- Compact JSON for exact string matching -->
+      <pre>{{ compactCustomerJson(customer) }}</pre>
+
+    </div>
+
+  </div>
+
+</div>
